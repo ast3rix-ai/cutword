@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/OWNER/cutword?style=flat&color=FF5B3A&labelColor=111114" alt="GitHub stars"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/ast3rix-ai/cutword?style=flat&color=FF5B3A&labelColor=111114" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5B3A?style=flat&labelColor=111114" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/runs-100%25%20offline-FF5B3A?style=flat&labelColor=111114" alt="Runs 100% offline">
   <img src="https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS-FF5B3A?style=flat&labelColor=111114" alt="Windows and macOS">
@@ -97,7 +97,7 @@ On first run Cutword downloads a Whisper model into its app data folder (`base.e
 You need **Node.js 22**, the **Rust** stable toolchain, and the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS (on Windows: Microsoft C++ Build Tools and WebView2).
 
 ```bash
-git clone https://github.com/OWNER/cutword.git
+git clone https://github.com/ast3rix-ai/cutword.git
 cd cutword
 npm install
 
