@@ -33,8 +33,8 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS-FF5B3A?style=flat&labelColor=111114" alt="Windows and macOS">
 </p>
 
-<!-- TODO(launch): verify both prices on descript.com/pricing and submagic.co/pricing before launch; they are not verified. -->
-<p align="center"><sub>Descript costs about $16–24 a month and Submagic about $14+ a month. Cutword is free and runs on your machine.</sub></p>
+<!-- Prices read on descript.com/pricing and submagic.co/pricing on 29 Nov 2026 (lower figure billed yearly). -->
+<p align="center"><sub>Descript’s paid plans start at $16–24 a month and Submagic’s at €12–19 a month. Cutword is free and runs on your machine.</sub></p>
 
 ---
 
@@ -121,7 +121,7 @@ Your video never leaves your computer. Transcription (whisper.cpp) and rendering
 
 |                         | Descript                 | Submagic             | **Cutword**                 |
 | ----------------------- | ------------------------ | -------------------- | --------------------------- |
-| Price                   | about $16–24 / month     | about $14+ / month   | **Free**                    |
+| Price                   | from $16–24 / month     | from €12–19 / month   | **Free**                    |
 | Account needed          | Yes                      | Yes                  | **No**                      |
 | Where your media goes   | Their cloud              | Their cloud          | **Stays on your machine**   |
 | Source code             | Closed                   | Closed               | **Open (MIT)**              |
