@@ -24,3 +24,5 @@ tests/captions/out/
 # Design verification renders
 assets/_renders/
 demo-magi2*.mp4
+
+demo-final*.mp4
