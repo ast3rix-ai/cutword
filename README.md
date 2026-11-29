@@ -16,6 +16,11 @@
 </p>
 
 <p align="center">
+  <a href="assets/demo.mp4"><img src="assets/demo.gif" alt="Cutword demo: a 30-second talking-head clip with ums and a retake; in the Cutword editor the retake is drag-selected and deleted, one click removes the ums and a long pause, and the 18-second result plays with Pop captions." width="100%"></a>
+  <br><sub>The real app on a 30 s clip. <a href="assets/demo.mp4">Watch with sound (MP4)</a>.</sub>
+</p>
+
+<p align="center">
   <a href="../../releases/latest"><img src="assets/download-windows.svg" alt="Download Cutword for Windows" height="52"></a>
   &nbsp;
   <a href="../../releases/latest"><img src="assets/download-macos.svg" alt="Download Cutword for macOS" height="52"></a>
@@ -28,18 +33,16 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS-FF5B3A?style=flat&labelColor=111114" alt="Windows and macOS">
 </p>
 
-<p align="center">
-  <img src="assets/hero.svg" alt="Cutword editing a talking-head video: a retake line is struck out of the transcript, one click removes the ums and a long pause, the timeline closes the gaps, and the edited cut plays with animated word-by-word captions." width="100%">
-</p>
-
 <!-- TODO(launch): verify both prices on descript.com/pricing and submagic.co/pricing before launch; they are not verified. -->
 <p align="center"><sub>Descript costs about $16–24 a month and Submagic about $14+ a month. Cutword is free and runs on your machine.</sub></p>
-
-<!-- TODO(coordinator): add a short real screen recording (GIF/MP4) of the app under the hero once the UI is final. -->
 
 ---
 
 ## How it works
+
+<p align="center">
+  <img src="assets/hero.svg" alt="Cutword editing a talking-head video: a retake line is struck out of the transcript, one click removes the ums and a long pause, the timeline closes the gaps, and the edited cut plays with animated word-by-word captions." width="100%">
+</p>
 
 1. **Drop in a video or audio file.** Cutword transcribes it on your computer with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), with a timestamp on every word.
 2. **Delete words like text.** Select words and press <kbd>Delete</kbd>. They are struck out and that part of the video is gone. Click a struck word to bring it back. Undo and redo work as you expect.
@@ -164,6 +167,12 @@ No. Edits are stored in a `.cutword.json` project file and only applied when you
 <summary><b>How is this different from auto-editor or autocut?</b></summary>
 
 Those are great command-line tools. Cutword is a desktop app: you see the transcript, choose what to cut, hear the result and style the captions, all in one window.
+</details>
+
+<details>
+<summary><b>Is the person in the demo real?</b></summary>
+
+No. The man in the demo video is AI-generated (MAGI-2) and the voice is an AI voice (ElevenLabs), so we could show a realistic take with ums and a retake. Cutword itself runs fully local: the transcription, the edit and the captions in the demo were made on one PC with no cloud service.
 </details>
 
 <details>

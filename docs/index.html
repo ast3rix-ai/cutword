@@ -73,7 +73,10 @@ h1 .l1{white-space:nowrap}
 .price{margin:22px auto 0;color:var(--muted);font-size:14.5px;max-width:60ch}
 
 .stage{margin:56px auto 0;max-width:1200px;padding:0 16px;perspective:1600px}
-.stage img{width:100%;border-radius:22px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04)}
+.stage img,.stage video{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04);background:#0a0a0b}
+.demo-note{margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px}
+.demo-note a{color:var(--text2)}
+.how-art{margin-top:56px;padding:0}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference) and (min-width:760px){
     .stage img{transform-origin:50% 0;animation:flatten linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
@@ -193,8 +196,9 @@ footer a{color:var(--text2)}
   </div>
 
   <div class="stage">
-    <img src="assets/hero.svg" width="1200" height="700" fetchpriority="high"
-      alt="Cutword editing a talking-head video: a retake line is struck out of the transcript, one click removes the ums and a long pause, the timeline closes the gaps, and the edited cut plays with animated captions.">
+    <video class="demo" src="assets/demo.mp4" poster="assets/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline controls preload="metadata"
+      aria-label="Cutword demo: a 30-second talking-head clip with ums and a retake; in the Cutword editor the retake is drag-selected and deleted, one click removes the ums and a long pause, and the 18-second result plays with Pop captions."></video>
+    <p class="demo-note">The real app on a 30 s clip. Muted here; unmute with the video controls or <a href="assets/demo.mp4">open the MP4</a>.</p>
   </div>
 
   <section id="how" class="wrap">
@@ -206,6 +210,10 @@ footer a{color:var(--text2)}
       <div class="step reveal"><b>Drop a file</b><p>Video or audio. Cutword transcribes it on your computer with whisper.cpp, with a timestamp on every word.</p></div>
       <div class="step reveal"><b>Delete words</b><p>Select words and press <kbd>Delete</kbd>. They are struck out and that part of the video is gone. Click a struck word to bring it back.</p></div>
       <div class="step reveal"><b>Caption and export</b><p>Pick an animated caption style and export an MP4 with the captions burned in, plus SRT or VTT.</p></div>
+    </div>
+    <div class="stage how-art">
+      <img src="assets/hero.svg" width="1200" height="700" loading="lazy"
+        alt="Cutword editing a talking-head video: a retake line is struck out of the transcript, one click removes the ums and a long pause, the timeline closes the gaps, and the edited cut plays with animated captions.">
     </div>
   </section>
 
@@ -317,6 +325,7 @@ npm run tauri dev</code></pre>
       <details><summary>Which languages does it understand?</summary><p>The default <code>base.en</code> model is English. Choose the multilingual <code>small</code> or <code>large-v3-turbo</code> model for the other languages Whisper supports. Filler-word removal uses a word list per language.</p></details>
       <details><summary>Does it change my original file?</summary><p>No. Edits are stored in a <code>.cutword.json</code> project file and only applied when you export a new MP4.</p></details>
       <details><summary>How is this different from auto-editor or autocut?</summary><p>Those are great command-line tools. Cutword is a desktop app: you see the transcript, choose what to cut, hear the result and style the captions in one window.</p></details>
+      <details><summary>Is the person in the demo real?</summary><p>No. The man in the demo video is AI-generated (MAGI-2) and the voice is an AI voice (ElevenLabs), so we could show a realistic take with ums and a retake. Cutword itself runs fully local: the transcription, the edit and the captions in the demo were made on one PC with no cloud service.</p></details>
       <details><summary>Is this the Chinese word-segmentation library called cutword?</summary><p>No. This Cutword is a desktop video editor; the name means you cut words and the video is cut with them.</p></details>
     </div>
   </section>
