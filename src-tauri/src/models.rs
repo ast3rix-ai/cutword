@@ -139,3 +139,17 @@ pub fn default_data_dir() -> PathBuf {
             .join(ID)
     }
 }
+
+/// Default local (non-roaming) data dir matching Tauri's app_local_data_dir (used by the CLI for the
+/// GPU pack). `CUTWORD_LOCAL_DATA_DIR` overrides it so tests can install into a scratch folder.
+pub fn default_local_data_dir() -> PathBuf {
+    if let Some(d) = std::env::var_os("CUTWORD_LOCAL_DATA_DIR") {
+        return PathBuf::from(d);
+    }
+    const ID: &str = "app.cutword.desktop";
+    if cfg!(windows) {
+        std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| std::env::temp_dir()).join(ID)
+    } else {
+        default_data_dir()
+    }
+}

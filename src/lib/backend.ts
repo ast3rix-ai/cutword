@@ -25,8 +25,18 @@ export interface ModelStatus {
   path: string;
 }
 
+export interface GpuStatus {
+  supported: boolean; // the CUDA pack exists for this platform (Windows x64)
+  nvidia: boolean; // an NVIDIA driver was detected
+  installed: boolean;
+  downloading: boolean; // an install is running (possibly started before this screen was re-opened)
+  downloadMb: number;
+  release: string;
+  dir: string;
+}
+
 export interface Progress {
-  stage: 'model' | 'extract' | 'transcribe' | 'export';
+  stage: 'model' | 'extract' | 'transcribe' | 'export' | 'gpu';
   progress: number; // 0..1, -1 = indeterminate
   message: string;
 }
@@ -60,6 +70,9 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 export const backend = {
   probe: (path: string) => call<MediaInfo>('probe_media', { path }),
   listModels: () => call<ModelStatus[]>('list_models'),
+  gpuStatus: () => call<GpuStatus>('gpu_status'),
+  installGpuPack: () => call<string>('install_gpu_pack'),
+  cancelGpuPack: () => call<void>('cancel_gpu_pack'),
   transcribe: (path: string, model: string, language?: string, silenceThreshold = 0.5) =>
     call<Transcript>('transcribe', { path, model, language: language ?? null, silenceThreshold }),
   cancelTranscription: () => call<boolean>('cancel_transcription'),

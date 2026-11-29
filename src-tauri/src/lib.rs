@@ -4,10 +4,12 @@ pub mod audio;
 pub mod bins;
 pub mod edit;
 pub mod export;
+pub mod gpu;
 pub mod media;
 pub mod model;
 pub mod models;
 pub mod pipeline;
+pub mod sha256;
 pub mod whisper;
 
 use model::{Progress, Transcript};
@@ -17,7 +19,13 @@ use tauri::{AppHandle, Emitter, Manager};
 const PROGRESS_EVENT: &str = "cutword://progress";
 
 fn bins(app: &AppHandle) -> bins::Bins {
-    bins::resolve(app.path().resource_dir().ok().as_deref())
+    let pack = gpu::pack_dir(&local_data_dir(app));
+    bins::resolve_with(app.path().resource_dir().ok().as_deref(), Some(&pack))
+}
+
+/// Non-roaming data (%LOCALAPPDATA%pp.cutword.desktop on Windows): home of the large GPU pack.
+fn local_data_dir(app: &AppHandle) -> PathBuf {
+    app.path().app_local_data_dir().unwrap_or_else(|_| models::default_local_data_dir())
 }
 
 fn data_dir(app: &AppHandle) -> PathBuf {
@@ -140,6 +148,32 @@ fn binaries_status(app: AppHandle) -> bins::Bins {
     bins(&app)
 }
 
+/// NVIDIA detection + whether the optional CUDA whisper pack is installed.
+#[tauri::command]
+async fn gpu_status(app: AppHandle) -> Result<gpu::GpuStatus, String> {
+    let dir = local_data_dir(&app);
+    blocking(move || Ok(gpu::status(&dir))).await
+}
+
+/// Download, verify and unpack the CUDA whisper pack; progress streams on stage "gpu".
+#[tauri::command]
+async fn install_gpu_pack(app: AppHandle) -> Result<String, String> {
+    let dir = local_data_dir(&app);
+    let emit = emitter(&app);
+    blocking(move || gpu::install(&dir, &emit).map(|p| p.to_string_lossy().into_owned())).await
+}
+
+#[tauri::command]
+fn cancel_gpu_pack() {
+    gpu::cancel()
+}
+
+#[tauri::command]
+async fn remove_gpu_pack(app: AppHandle) -> Result<(), String> {
+    let dir = local_data_dir(&app);
+    blocking(move || gpu::remove(&dir)).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -153,6 +187,8 @@ pub fn run() {
                     "modelsDir": models_dir(h),
                     "models": models::list(&models_dir(h)),
                     "bins": bins(h),
+                    "gpu": gpu::status(&local_data_dir(h)),
+                    "resourceDir": h.path().resource_dir().ok(),
                     "cacheDir": cache_dir(h),
                 });
                 println!("{}", serde_json::to_string_pretty(&report).unwrap_or_default());
@@ -175,7 +211,11 @@ pub fn run() {
             write_text_file,
             read_text_file,
             scratch_path,
-            binaries_status
+            binaries_status,
+            gpu_status,
+            install_gpu_pack,
+            cancel_gpu_pack,
+            remove_gpu_pack
         ])
         .run(tauri::generate_context!())
         .expect("error while running Cutword");

@@ -34,6 +34,11 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "Cutword contributors",
+    "copyright": "Copyright (c) Cutword contributors. MIT License.",
+    "category": "Video",
+    "shortDescription": "Edit video by deleting words.",
+    "longDescription": "Edit video by deleting words. Free, local, open source: whisper.cpp transcription, FFmpeg export and animated captions, all on your machine.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -43,8 +48,16 @@
     ],
     "externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],
     "resources": {
-      "binaries/whisper-cpu/": "whisper-cpu/",
-      "binaries/whisper/": "whisper/"
+      "binaries/whisper-cpu/": "whisper-cpu/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "compression": "lzma"
+      }
     }
   }
 }

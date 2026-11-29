@@ -91,7 +91,11 @@
 
 Grab the installer from [**Releases**](../../releases/latest). Windows builds ship first; macOS follows.
 
+The Windows installer needs no admin rights and installs for your user only. It includes FFmpeg and the CPU build of whisper.cpp, so there is nothing else to set up.
+
 On first run Cutword downloads a Whisper model into its app data folder (`base.en` by default; `small` or `large-v3-turbo` if you choose them). After that it works with no internet connection.
+
+If you have an NVIDIA GPU, the start screen offers an optional download of the CUDA build of whisper.cpp (about 736 MB, the official release zip, checked against its SHA-256). It makes transcription much faster; if anything goes wrong Cutword keeps using the CPU.
 
 ## Build from source
 
@@ -109,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File scripts/fetch-binaries.ps1
 npm run tauri dev
 ```
 
-`npm run tauri build` produces an installer in `src-tauri/target/release/bundle/`. The macOS setup script arrives with the macOS build.
+`npm run tauri build` produces the Windows installer in `src-tauri/target/release/bundle/nsis/`. It bundles FFmpeg and the CPU whisper build only; the CUDA build in `src-tauri/binaries/whisper/` is used by `tauri dev` and is offered to installed users as an in-app download instead. The macOS setup script arrives with the macOS build.
 
 ## Privacy
 
@@ -133,6 +137,7 @@ Paid tools do a lot more (multitrack, collaboration, AI voices). Cutword does on
 - [ ] **v1.1:** export the cut list as EDL / FCPXML for Premiere Pro, DaVinci Resolve and Final Cut
 - [ ] Speaker labels in the transcript
 - [ ] macOS builds (Apple Silicon and Intel)
+- [ ] Code-signed Windows installer
 - [ ] More filler-word lists per language
 
 Not planned: overdub or voice cloning, a multitrack timeline, screen recording, cloud sync, accounts.
@@ -148,7 +153,13 @@ Yes. Cutword is MIT-licensed open source with no paid tier, no watermark and no 
 <details>
 <summary><b>Do I need a GPU?</b></summary>
 
-No. Everything runs on the CPU. With an NVIDIA GPU on Windows, transcription uses the CUDA build of whisper.cpp and export uses NVENC, which is much faster.
+No. Everything runs on the CPU. With an NVIDIA GPU on Windows, Cutword offers a one-click download of the CUDA build of whisper.cpp for transcription, and export uses NVENC, which is much faster.
+</details>
+
+<details>
+<summary><b>Windows says "Windows protected your PC"</b></summary>
+
+The v0.1 installer is not code-signed yet, so SmartScreen warns about it. Click <b>More info</b>, then <b>Run anyway</b>. Signing is on the roadmap.
 </details>
 
 <details>

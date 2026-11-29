@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { backend, isTauri, onProgress, type ModelStatus, type Progress } from '../../lib/backend.ts';
+import { backend, isTauri, onProgress, type GpuStatus, type ModelStatus, type Progress } from '../../lib/backend.ts';
 import { Check, Folder, Upload } from '../icons.tsx';
 
 export function Welcome(props: {
@@ -88,6 +88,7 @@ export function Welcome(props: {
                 </button>
               ))}
             </div>
+            <GpuOffer />
           </div>
         )}
         {!isTauri && (
@@ -97,6 +98,85 @@ export function Welcome(props: {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * One calm line under the model list: offered only when an NVIDIA driver is present and the optional
+ * CUDA whisper pack is not installed. Any failure leaves transcription on the bundled CPU build.
+ */
+function GpuOffer() {
+  const [status, setStatus] = useState<GpuStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isTauri) return;
+    backend.gpuStatus().then(setStatus).catch(() => setStatus(null));
+    let off = () => {};
+    let gone = false;
+    onProgress((p) => p.stage === 'gpu' && setProgress(p)).then((f) => (gone ? f() : (off = f)));
+    return () => {
+      gone = true;
+      off();
+    };
+  }, []);
+
+  // A download started before this screen was re-opened: follow it until it ends.
+  useEffect(() => {
+    if (!status?.downloading || busy) return;
+    const t = window.setInterval(() => backend.gpuStatus().then(setStatus).catch(() => {}), 1500);
+    return () => window.clearInterval(t);
+  }, [status?.downloading, busy]);
+
+  if (!status || !status.supported || !status.nvidia) return null;
+  if (status.installed) {
+    return (
+      <div className="gpu-offer small">
+        <Check width={12} height={12} style={{ verticalAlign: -1 }} /> Transcription uses your NVIDIA GPU
+      </div>
+    );
+  }
+
+  const start = async () => {
+    setBusy(true);
+    setNote(null);
+    setProgress(null);
+    try {
+      await backend.installGpuPack();
+      setStatus(await backend.gpuStatus());
+    } catch (e) {
+      const msg = String(e);
+      setNote(msg.includes('cancelled') ? null : 'GPU download did not finish. Cutword keeps using the CPU.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (busy || status.downloading) {
+    const p = progress?.progress ?? -1;
+    return (
+      <div className="gpu-offer busy">
+        <span className="small">{progress?.message ?? 'Downloading the GPU build'}</span>
+        <span className="small num">{p >= 0 ? `${Math.round(p * 100)}%` : ''}</span>
+        <button className="btn ghost" onClick={() => void backend.cancelGpuPack()}>
+          Cancel
+        </button>
+        <div className={`bar${p < 0 ? ' indeterminate' : ''}`}>
+          <i style={{ width: `${Math.max(0, p) * 100}%` }} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="gpu-offer">
+      <button className="btn ghost" onClick={() => void start()}>
+        Speed up transcription with your NVIDIA GPU (~{status.downloadMb} MB download)
+      </button>
+      {note && <span className="small">{note}</span>}
     </div>
   );
 }

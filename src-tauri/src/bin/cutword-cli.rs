@@ -1,12 +1,16 @@
 //! Headless entry point over the same pipeline the app uses.
 //!
+//!   cutword-cli bins                 (which ffmpeg / ffprobe / whisper-cli builds are used, in order)
+//!   cutword-cli gpu status|install|remove [--cancel-after-mb N]
+//!                                    (optional CUDA whisper pack in the local data dir;
+//!                                     CUTWORD_LOCAL_DATA_DIR overrides that dir)
 //!   cutword-cli probe <media>
 //!   cutword-cli transcribe <media> [--model base.en] [--lang en] [--silence 0.5] [--out transcript.json]
 //!   cutword-cli export <media> <transcript.json> <out.mp4> [--delete-fillers] [--delete-silences]
 //!                     [--delete-words w1,w2] [--aspect 9:16] [--ass captions.ass] [--cpu]
 
 use std::path::PathBuf;
-use cutword_lib::{bins, edit, export, media, model::{Progress, Transcript, WordKind}, models, pipeline, whisper};
+use cutword_lib::{bins, edit, export, gpu, media, model::{Progress, Transcript, WordKind}, models, pipeline, whisper};
 
 fn arg(args: &[String], key: &str) -> Option<String> {
     args.iter().position(|a| a == key).and_then(|i| args.get(i + 1).cloned())
@@ -26,10 +30,30 @@ fn progress(p: Progress) {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let b = bins::resolve(None);
+    let local = models::default_local_data_dir();
+    let b = bins::resolve_with(None, Some(&gpu::pack_dir(&local)));
     let res = match args.first().map(String::as_str) {
         Some("probe") => media::probe(&b, &args[1]).map(|i| serde_json::to_string_pretty(&i).unwrap()),
         Some("bins") => Ok(serde_json::to_string_pretty(&b).unwrap()),
+        Some("gpu") => match args.get(1).map(String::as_str) {
+            Some("status") => Ok(serde_json::to_string_pretty(&gpu::status(&local)).unwrap()),
+            Some("remove") => gpu::remove(&local).map(|_| format!("removed {}", gpu::root(&local).display())),
+            Some("install") => {
+                // --cancel-after-mb N: exercise the cancel path once N MB have arrived.
+                let stop_at: Option<f64> = arg(&args, "--cancel-after-mb").and_then(|s| s.parse().ok());
+                let report = move |p: Progress| {
+                    if let Some(mb) = stop_at {
+                        if p.progress >= 0.0 && p.progress * gpu::ASSET_SIZE as f64 / 1e6 >= mb {
+                            gpu::cancel();
+                        }
+                    }
+                    progress(p)
+                };
+                let t0 = std::time::Instant::now();
+                gpu::install(&local, &report).map(|p| format!("installed {} in {:.1}s", p.display(), t0.elapsed().as_secs_f64()))
+            }
+            _ => Err("usage: cutword-cli gpu <status|install|remove>".into()),
+        },
         Some("models") => Ok(serde_json::to_string_pretty(&models::list(&models::default_data_dir().join("models"))).unwrap()),
         Some("transcribe") => {
             let data = models::default_data_dir();
@@ -86,7 +110,7 @@ fn main() {
             };
             export::export(&b, &info, &opts, &progress).map(|r| serde_json::to_string_pretty(&r).unwrap())
         })(),
-        _ => Err("usage: cutword-cli <probe|bins|transcribe|export> ...".into()),
+        _ => Err("usage: cutword-cli <probe|bins|gpu|transcribe|export> ...".into()),
     };
     match res {
         Ok(s) => println!("{s}"),

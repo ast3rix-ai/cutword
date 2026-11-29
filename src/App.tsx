@@ -74,7 +74,7 @@ export default function App() {
     let off = () => {};
     onProgress((p) => {
       if (p.stage === 'export') setExportProgress(p);
-      else setProgress(p);
+      else if (p.stage !== 'gpu') setProgress(p); // the GPU pack download shows its own line on the start screen
     }).then((f) => (off = f));
     return () => off();
   }, []);
