@@ -66,8 +66,6 @@
 
 ## Caption presets
 
-<!-- TODO(coordinator): these are placeholder frames drawn from the preset colours in src/captions/presets.ts. Replace each PNG in assets/captions/ with a real exported frame (same file name, 16:9, at least 1280×720). -->
-
 <table>
   <tr>
     <td align="center"><img src="assets/captions/pop.png" alt="Pop caption preset" width="260"><br><b>Pop</b><br><sub>Word-by-word, the spoken word bounces up</sub></td>
