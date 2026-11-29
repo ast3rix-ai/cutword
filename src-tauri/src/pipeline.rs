@@ -43,6 +43,7 @@ pub fn ensure_wav(bins: &Bins, cache_dir: &Path, path: &str, duration: f64, on_p
 }
 
 pub fn transcribe_file(bins: &Bins, req: &TranscribeRequest, on_progress: ProgressFn) -> Result<Transcript, String> {
+    whisper::reset_cancel();
     let info = media::probe(bins, req.path)?;
     if !info.has_audio {
         return Err("This file has no audio track to transcribe.".into());

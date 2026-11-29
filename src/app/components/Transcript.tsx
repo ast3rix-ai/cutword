@@ -1,5 +1,6 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import type { Word } from '../../types.ts';
+import { isNonSpeech } from '../../lib/cleanup.ts';
 
 export interface Selection {
   anchor: number;
@@ -31,6 +32,14 @@ const WordSpan = memo(function WordSpan({ w, i, sel }: { w: Word; i: number; sel
     return (
       <span data-i={i} className={`gap${w.deleted ? ' del' : ''}${sel ? ' sel' : ''}`} title={`Pause ${d.toFixed(1)} s`}>
         {d.toFixed(1)}s
+      </span>
+    );
+  }
+  if (isNonSpeech(w.text)) {
+    // "[clears throat]": a sound, not a word — shown as a small italic tag, cut by Remove fillers
+    return (
+      <span data-i={i} className={`w nonspeech${w.deleted ? ' del' : ''}${sel ? ' sel' : ''}`} title="Non-speech sound">
+        {w.text.trim().replace(/^[[(]\s*|\s*[\])][.,!?]*$/g, '')}
       </span>
     );
   }

@@ -89,6 +89,12 @@ async fn transcribe(
     .await
 }
 
+/// "Back" on the progress screen: kill the running whisper-cli (and skip its CPU fallback).
+#[tauri::command]
+fn cancel_transcription() -> bool {
+    whisper::cancel()
+}
+
 #[tauri::command]
 async fn waveform_peaks(app: AppHandle, path: String, buckets: Option<usize>) -> Result<Vec<f32>, String> {
     let b = bins(&app);
@@ -163,6 +169,7 @@ pub fn run() {
             list_models,
             download_model,
             transcribe,
+            cancel_transcription,
             waveform_peaks,
             export_video,
             write_text_file,

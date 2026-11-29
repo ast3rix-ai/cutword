@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { backend, isTauri, type ModelStatus, type Progress } from '../../lib/backend.ts';
+import { backend, isTauri, onProgress, type ModelStatus, type Progress } from '../../lib/backend.ts';
 import { Check, Folder, Upload } from '../icons.tsx';
 
 export function Welcome(props: {
@@ -13,7 +13,21 @@ export function Welcome(props: {
 }) {
   const [models, setModels] = useState<ModelStatus[] | null>(null);
   useEffect(() => {
-    if (isTauri) backend.listModels().then(setModels).catch(() => setModels(null));
+    if (!isTauri) return;
+    // Re-read on focus too: a model installed while this screen is open (by a transcription that
+    // was cancelled, the CLI, or a manual copy) must not keep showing "148 MB download".
+    const load = () => backend.listModels().then(setModels).catch(() => setModels(null));
+    void load();
+    window.addEventListener('focus', load);
+    // ...and when a model download that kept running after "Back" finishes.
+    let off = () => {};
+    let gone = false;
+    onProgress((p) => p.stage === 'model' && p.progress >= 1 && void load()).then((f) => (gone ? f() : (off = f)));
+    return () => {
+      gone = true;
+      off();
+      window.removeEventListener('focus', load);
+    };
   }, []);
 
   return (

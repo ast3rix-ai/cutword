@@ -16,14 +16,40 @@ const PHRASE_FILLERS: string[][] = [
 ];
 const SINGLE_FILLERS = new Set(['um', 'umm', 'uh', 'uhh', 'uhm', 'erm', 'er', 'ah', 'hmm', 'hm', 'mm', 'mhm', 'äh', 'ähm', 'euh', 'ehm']);
 
+/** Non-speech tags whisper writes in brackets: "[clears throat]", "[chuckles]", "(laughs)". */
+export function isNonSpeech(text: string): boolean {
+  const t = text.trim().replace(/[.,!?]+$/, '');
+  return /^\[.*\]$/.test(t) || /^\(.*\)$/.test(t);
+}
+
+/** Words after which "um"/"uh" is being talked about, not said ("every little um and every mistake"). */
+const MENTION_BEFORE = new Set(['a', 'an', 'the', 'every', 'each', 'any', 'little', 'single', 'word', 'say', 'says', 'said', 'saying']);
+const CONJUNCTIONS = new Set(['and', 'or', 'but', 'nor']);
+
+/**
+ * A filler word is a hesitation (cut it) unless it is quoted, or it sits between an article or
+ * adjective and a conjunction with no punctuation ("every little um and"): then it is a mention.
+ * Set off by commas, at a clause start, or anywhere else it counts as a hesitation.
+ */
+export function isHesitation(prev: string | undefined, text: string, next: string | undefined): boolean {
+  if (/["“”]/.test(text)) return false;
+  if (prev === undefined || next === undefined) return true;
+  const prevEndsClause = /[,.!?;:\-—…]$/.test(prev.trim());
+  return !(!prevEndsClause && MENTION_BEFORE.has(norm(prev)) && CONJUNCTIONS.has(norm(next)));
+}
+
 export function fillerIndices(words: readonly Word[]): number[] {
   const out: number[] = [];
   const spoken = words.map((w, i) => ({ w, i })).filter((x) => x.w.kind !== 'silence');
   for (let k = 0; k < spoken.length; k++) {
     const { w, i } = spoken[k];
     if (w.deleted) continue;
-    if (w.kind === 'filler' || SINGLE_FILLERS.has(norm(w.text))) {
+    if (isNonSpeech(w.text)) {
       out.push(i);
+      continue;
+    }
+    if (w.kind === 'filler' || SINGLE_FILLERS.has(norm(w.text))) {
+      if (isHesitation(spoken[k - 1]?.w.text, w.text, spoken[k + 1]?.w.text)) out.push(i);
       continue;
     }
     for (const phrase of PHRASE_FILLERS) {

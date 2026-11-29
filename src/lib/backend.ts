@@ -62,6 +62,7 @@ export const backend = {
   listModels: () => call<ModelStatus[]>('list_models'),
   transcribe: (path: string, model: string, language?: string, silenceThreshold = 0.5) =>
     call<Transcript>('transcribe', { path, model, language: language ?? null, silenceThreshold }),
+  cancelTranscription: () => call<boolean>('cancel_transcription'),
   peaks: (path: string, buckets = 1600) => call<number[]>('waveform_peaks', { path, buckets }),
   exportVideo: (options: ExportOptions) => call<ExportResult>('export_video', { options }),
   writeText: (path: string, contents: string) => call<void>('write_text_file', { path, contents }),

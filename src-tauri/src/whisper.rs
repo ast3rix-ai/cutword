@@ -7,7 +7,9 @@ use crate::bins::{command, Bins};
 use crate::model::{Progress, ProgressFn, Transcript, Word, WordKind};
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{Child, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
 pub struct TranscribeOptions {
     pub model_path: PathBuf,
@@ -40,6 +42,57 @@ pub fn normalize(text: &str) -> String {
 pub fn is_filler(text: &str) -> bool {
     let n = normalize(text);
     FILLERS.contains(&n.as_str())
+}
+
+/// Non-speech tags whisper writes in brackets: "[clears throat]", "[chuckles]", "(laughs)".
+pub fn is_non_speech(text: &str) -> bool {
+    let t = text.trim().trim_end_matches(['.', ',', '!', '?']);
+    (t.starts_with('[') && t.ends_with(']')) || (t.starts_with('(') && t.ends_with(')'))
+}
+
+/// Tags that stand for silence or for content, not for a sound to cut: dropped from the transcript.
+fn is_ignored_tag(text: &str) -> bool {
+    let n: String = text.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
+    matches!(n.as_str(), "" | "blankaudio" | "silence" | "music" | "nospeech" | "noaudio")
+}
+
+/// Words after which "um"/"uh" is being talked about, not said ("every little um and every mistake").
+const MENTION_BEFORE: &[&str] = &["a", "an", "the", "every", "each", "any", "little", "single", "word", "say", "says", "said", "saying"];
+const CONJUNCTIONS: &[&str] = &["and", "or", "but", "nor"];
+
+/// A filler word is a hesitation unless it is quoted, or sits between an article/adjective and a
+/// conjunction without punctuation ("every um and", "a little uh or"): then it is a mention.
+pub fn is_hesitation(prev: Option<&str>, text: &str, next: Option<&str>) -> bool {
+    if text.contains(['"', '\u{201C}', '\u{201D}']) {
+        return false;
+    }
+    let ends_punct = |s: &str| s.trim_end().ends_with([',', '.', '!', '?', ';', ':', '-', '\u{2014}', '\u{2026}']);
+    let (Some(p), Some(n)) = (prev, next) else { return true };
+    let mention = !ends_punct(p) && MENTION_BEFORE.contains(&normalize(p).as_str()) && CONJUNCTIONS.contains(&normalize(n).as_str());
+    !mention
+}
+
+pub const CANCELLED_MSG: &str = "Transcription cancelled.";
+static RUNNING: Mutex<Option<Child>> = Mutex::new(None);
+static CANCELLED: AtomicBool = AtomicBool::new(false);
+
+/// Clear the cancel flag at the start of a new transcription.
+pub fn reset_cancel() {
+    CANCELLED.store(false, Ordering::SeqCst);
+}
+
+pub fn is_cancelled() -> bool {
+    CANCELLED.load(Ordering::SeqCst)
+}
+
+/// Stop the running transcription: kills whisper-cli if it is running and keeps the CPU fallback
+/// from starting. Returns true when a process was killed.
+pub fn cancel() -> bool {
+    CANCELLED.store(true, Ordering::SeqCst);
+    match RUNNING.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        Some(child) => child.kill().is_ok(),
+        None => false,
+    }
 }
 
 struct RawWord {
@@ -78,13 +131,18 @@ fn run_once(
 
     // stdout carries the transcript lines; drain it so the pipe never blocks.
     let mut stdout = child.stdout.take().unwrap();
+    let stderr = child.stderr.take().unwrap();
+    // Park the child where `cancel()` can kill it; reading stderr below ends when it exits.
+    *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = Some(child);
+    if is_cancelled() {
+        cancel();
+    }
     let out_thread = std::thread::spawn(move || {
         let mut s = String::new();
         let _ = stdout.read_to_string(&mut s);
         s
     });
     let mut tail: Vec<String> = Vec::new();
-    let stderr = child.stderr.take().unwrap();
     for line in BufReader::new(stderr).lines().map_while(Result::ok) {
         // "whisper_print_progress_callback: progress =  40%"
         if let Some(idx) = line.find("progress =") {
@@ -100,8 +158,15 @@ fn run_once(
             tail.remove(0);
         }
     }
-    let status = child.wait().map_err(|e| e.to_string())?;
+    let child = RUNNING.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let status = match child {
+        Some(mut c) => c.wait().map_err(|e| e.to_string())?,
+        None => return Err(CANCELLED_MSG.into()),
+    };
     let _ = out_thread.join();
+    if is_cancelled() {
+        return Err(CANCELLED_MSG.into());
+    }
     if !status.success() {
         return Err(format!("whisper-cli exited with {status}:\n{}", tail.join("\n")));
     }
@@ -120,6 +185,10 @@ fn parse_json(path: &Path) -> Result<(String, Vec<RawWord>), String> {
     // (centiseconds) when available, else the token offset. Ends are fixed up afterwards.
     struct Acc { text: String, anchor: f64, seg_end: f64, ps: Vec<f64> }
     let mut acc: Vec<Acc> = Vec::new();
+    // Bracket depth: a tag like "[clears throat]" arrives as " [", "cle", "ars", " throat", "]" and
+    // becomes one token, never glued onto the previous word.
+    let mut depth = 0i32;
+    let balance = |s: &str| s.chars().filter(|c| matches!(c, '[' | '(')).count() as i32 - s.chars().filter(|c| matches!(c, ']' | ')')).count() as i32;
     for seg in v["transcription"].as_array().cloned().unwrap_or_default() {
         let seg_end = seg["offsets"]["to"].as_f64().unwrap_or(0.0) / 1000.0;
         let mut first_in_seg = true;
@@ -131,6 +200,21 @@ fn parse_json(path: &Path) -> Result<(String, Vec<RawWord>), String> {
             let dtw = tk["t_dtw"].as_f64().unwrap_or(-1.0);
             let anchor = if dtw >= 0.0 { dtw / 100.0 } else { tk["offsets"]["from"].as_f64().unwrap_or(0.0) / 1000.0 };
             let p = tk["p"].as_f64();
+            if depth > 0 {
+                if let Some(last) = acc.last_mut() {
+                    last.text.push_str(t);
+                    last.seg_end = seg_end;
+                }
+                depth = (depth + balance(t)).max(0);
+                first_in_seg = false;
+                continue;
+            }
+            if t.trim_start().starts_with(['[', '(']) {
+                acc.push(Acc { text: t.trim().to_string(), anchor, seg_end, ps: Vec::new() });
+                depth = balance(t).max(0);
+                first_in_seg = false;
+                continue;
+            }
             let starts_word = t.starts_with(' ') || first_in_seg || acc.is_empty();
             let is_punct = t.trim().chars().all(|c| !c.is_alphanumeric());
             first_in_seg = false;
@@ -148,8 +232,8 @@ fn parse_json(path: &Path) -> Result<(String, Vec<RawWord>), String> {
     let mut words = Vec::new();
     for (i, a) in acc.iter().enumerate() {
         let t = a.text.trim();
-        if t.is_empty() || (t.starts_with('[') && t.ends_with(']')) || (t.starts_with('(') && t.ends_with(')')) {
-            continue; // [BLANK_AUDIO], (music) ...
+        if t.is_empty() || (is_non_speech(t) && is_ignored_tag(t)) {
+            continue; // [BLANK_AUDIO], (music) ...; "[clears throat]" stays as a non-speech token
         }
         let next = acc.get(i + 1).map(|n| n.anchor).unwrap_or(f64::INFINITY);
         let end = next.min(a.seg_end.max(a.anchor + 0.1)).min(a.anchor + 1.5);
@@ -264,11 +348,12 @@ fn build_transcript(language: String, raw: Vec<RawWord>, opts: &TranscribeOption
             });
         }
     };
-    for w in raw {
+    let kinds: Vec<WordKind> = (0..raw.len()).map(|i| classify(&raw, i)).collect();
+    for (w, kind) in raw.into_iter().zip(kinds) {
         push_silence(&mut words, cursor, w.start);
         words.push(Word {
             id: String::new(),
-            kind: if is_filler(&w.text) { WordKind::Filler } else { WordKind::Word },
+            kind,
             text: w.text,
             start: round3(w.start),
             end: round3(w.end),
@@ -287,6 +372,42 @@ fn build_transcript(language: String, raw: Vec<RawWord>, opts: &TranscribeOption
     Transcript { language, words, media_duration: round3(dur) }
 }
 
+/// A non-speech tag ("[clears throat]") is often quiet or unvoiced, so energy refinement squeezes
+/// it to a sliver. Let it own the gap between its neighbours so cutting it removes the sound.
+fn widen_non_speech(words: &mut [RawWord]) {
+    const MAX_GAP: f64 = 2.0;
+    for i in 0..words.len() {
+        if !is_non_speech(&words[i].text) {
+            continue;
+        }
+        if i > 0 && words[i].start - words[i - 1].end < MAX_GAP {
+            words[i].start = words[i].start.min(words[i - 1].end);
+        }
+        if let Some(next) = words.get(i + 1) {
+            if next.start - words[i].end < MAX_GAP {
+                words[i].end = words[i].end.max(next.start);
+            }
+        }
+    }
+}
+
+/// Non-speech tags and hesitation fillers are `Filler` (Remove fillers cuts them); a mentioned
+/// "um" stays a `Word`.
+fn classify(raw: &[RawWord], i: usize) -> WordKind {
+    let text = raw[i].text.as_str();
+    if is_non_speech(text) {
+        return WordKind::Filler;
+    }
+    if is_filler(text) {
+        let prev = i.checked_sub(1).map(|j| raw[j].text.as_str());
+        let next = raw.get(i + 1).map(|w| w.text.as_str());
+        if is_hesitation(prev, text, next) {
+            return WordKind::Filler;
+        }
+    }
+    WordKind::Word
+}
+
 fn round3(x: f64) -> f64 {
     (x * 1000.0).round() / 1000.0
 }
@@ -301,6 +422,9 @@ pub fn transcribe(bins: &Bins, wav: &Path, opts: &TranscribeOptions, on_progress
     let mut errors = Vec::new();
     let mut ok = false;
     for exe in &bins.whisper {
+        if is_cancelled() {
+            return Err(CANCELLED_MSG.into());
+        }
         let _ = std::fs::remove_file(&json_path);
         on_progress(Progress::new("transcribe", 0.0, format!("Starting {}", short(exe))));
         match run_once(exe, wav, &out_base, opts, on_progress) {
@@ -323,6 +447,7 @@ pub fn transcribe(bins: &Bins, wav: &Path, opts: &TranscribeOptions, on_progress
         let thr = audio::speech_threshold(&db);
         refine_with_energy(&mut raw, &db, thr);
     }
+    widen_non_speech(&mut raw);
     on_progress(Progress::new("transcribe", 1.0, "Transcript ready"));
     Ok(build_transcript(language, raw, opts))
 }
@@ -333,5 +458,87 @@ fn short(p: &Path) -> String {
         "whisper" => "whisper.cpp (GPU build)".into(),
         "whisper-cpu" => "whisper.cpp (CPU)".into(),
         _ => "whisper.cpp".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn raw(texts: &[&str]) -> Vec<RawWord> {
+        texts.iter().enumerate().map(|(i, t)| RawWord { text: t.to_string(), start: i as f64, end: i as f64 + 0.5, p: None }).collect()
+    }
+
+    fn kinds(texts: &[&str]) -> Vec<WordKind> {
+        let r = raw(texts);
+        (0..r.len()).map(|i| classify(&r, i)).collect()
+    }
+
+    #[test]
+    fn non_speech_tags_are_fillers() {
+        assert_eq!(kinds(&["words.", "[chuckles]", "That's"]), vec![WordKind::Word, WordKind::Filler, WordKind::Word]);
+        assert_eq!(kinds(&["(laughs)"]), vec![WordKind::Filler]);
+        assert!(is_non_speech("[clears throat]"));
+        assert!(!is_non_speech("throat]"));
+        assert!(is_ignored_tag("[BLANK_AUDIO]"));
+        assert!(!is_ignored_tag("[clears throat]"));
+    }
+
+    #[test]
+    fn mentioned_um_is_a_word() {
+        let k = kinds(&["for", "every", "little", "um", "and", "every", "mistake."]);
+        assert_eq!(k[3], WordKind::Word);
+        let k = kinds(&["hunting", "for", "every", "um", "and", "every", "mistake."]);
+        assert_eq!(k[3], WordKind::Word);
+    }
+
+    #[test]
+    fn hesitations_are_fillers() {
+        let k = kinds(&["Okay,", "so,", "um,", "the", "hardest"]);
+        assert_eq!(k[2], WordKind::Filler);
+        let k = kinds(&["Um", "and", "then"]); // clause start
+        assert_eq!(k[0], WordKind::Filler);
+        let k = kinds(&["went", "to", "the", "uh", "store."]); // not followed by a conjunction
+        assert_eq!(k[3], WordKind::Filler);
+        let k = kinds(&["and", "uh", "we", "went"]);
+        assert_eq!(k[1], WordKind::Filler);
+    }
+
+    #[test]
+    fn bracket_tags_parse_as_one_token() {
+        let json = r#"{"result":{"language":"en"},"transcription":[
+          {"offsets":{"from":15160,"to":17500},"tokens":[{"text":" redo","t_dtw":1702},{"text":" that","t_dtw":1730},{"text":".","t_dtw":1766}]},
+          {"offsets":{"from":17500,"to":18560},"tokens":[{"text":" [","t_dtw":1768},{"text":"cle","t_dtw":1768},{"text":"ars","t_dtw":1808},{"text":" throat","t_dtw":1808},{"text":"]","t_dtw":1808},{"text":"[_TT_928]","t_dtw":-1}]},
+          {"offsets":{"from":18560,"to":20000},"tokens":[{"text":" You","t_dtw":1880},{"text":" [","t_dtw":1900},{"text":"BLANK","t_dtw":1900},{"text":"_AUDIO","t_dtw":1900},{"text":"]","t_dtw":1900}]}
+        ]}"#;
+        let dir = std::env::temp_dir().join(format!("cutword-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("w.json");
+        std::fs::write(&p, json).unwrap();
+        let (_, words) = parse_json(&p).unwrap();
+        let texts: Vec<&str> = words.iter().map(|w| w.text.as_str()).collect();
+        assert_eq!(texts, vec!["redo", "that.", "[clears throat]", "You"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn non_speech_owns_the_gap() {
+        let mut w = raw(&["that.", "[clears throat]", "You"]);
+        w[0].end = 17.36;
+        w[1].start = 17.66;
+        w[1].end = 18.13;
+        w[2].start = 18.73;
+        widen_non_speech(&mut w);
+        assert_eq!((w[1].start, w[1].end), (17.36, 18.73));
+    }
+
+    #[test]
+    fn cancel_flag_resets() {
+        reset_cancel();
+        assert!(!is_cancelled());
+        assert!(!cancel()); // nothing running
+        assert!(is_cancelled());
+        reset_cancel();
+        assert!(!is_cancelled());
     }
 }

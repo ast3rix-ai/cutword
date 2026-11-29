@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Word } from '../types.ts';
-import { fillerIndices, repeatIndices, silenceIndices } from './cleanup.ts';
+import { fillerIndices, isNonSpeech, repeatIndices, silenceIndices } from './cleanup.ts';
 import { historyReducer } from './history.ts';
 import { keepRanges } from './timeline.ts';
 
@@ -25,6 +25,28 @@ test('retakes: strike the first take, keep emphasis doubling', () => {
 test('fillers: single fillers and set-off phrases only', () => {
   const w = mk(['We', 'should,', 'you', 'know,', 'go.', 'Do', 'you', 'know', 'him?', 'Um,', 'yes.']);
   assert.equal(texts(w, fillerIndices(w)), 'you know, Um,');
+});
+
+test('fillers: a mentioned um between an adjective/article and a conjunction stays', () => {
+  const w = mk(['looking', 'for', 'every', 'little', 'um', 'and', 'every', 'mistake.', 'hunting', 'for', 'every', 'um', 'and', 'every', 'mistake.']);
+  assert.deepEqual(fillerIndices(w), []);
+});
+
+test('fillers: hesitations at clause start, set off, or mid-clause are cut', () => {
+  const w = mk(['Okay,', 'so,', 'um,', 'the', 'hardest.', "It's,", 'uh,', 'finding.', 'Um', 'and', 'then', 'the', 'uh', 'store.', 'and', 'uh', 'we']);
+  assert.equal(texts(w, fillerIndices(w)), 'um, uh, Um uh uh');
+});
+
+test('fillers: a quoted "um" is a mention', () => {
+  const w = mk(['every', '"um"', 'counts.']);
+  assert.deepEqual(fillerIndices(w), []);
+});
+
+test('fillers: bracketed non-speech tokens are cut', () => {
+  const w = mk(['that.', '[clears throat]', 'You', 'words.', '[chuckles]', '(laughs)', 'it.']);
+  assert.equal(texts(w, fillerIndices(w)), '[clears throat] [chuckles] (laughs)');
+  assert.equal(isNonSpeech('[BLANK_AUDIO]'), true);
+  assert.equal(isNonSpeech('throat]'), false);
 });
 
 test('silences above the threshold', () => {

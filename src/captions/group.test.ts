@@ -19,6 +19,19 @@ function makeWords(texts: string[], opts: { gap?: number; dur?: number; deleted?
   return out;
 }
 
+test('output timeline: the last line does not outlast the edited video', () => {
+  const words = makeWords(['one', 'two', 'three']);
+  const ranges = [{ start: 0, end: words[2].end }];
+  const lines = captionTimeline(words, { wordsPerLine: 3, timeBase: 'output', ranges, hold: 0.5 });
+  assert.equal(lines[lines.length - 1].displayEnd, words[2].end);
+});
+
+test('non-speech tags never become caption words', () => {
+  const words = makeWords(['words.', '[chuckles]', 'That', 'is', 'it.']);
+  const lines = groupWords(words, { wordsPerLine: 4 });
+  assert.deepEqual(lines.flatMap((l) => l.words.map((w) => w.text)), ['words.', 'That', 'is', 'it.']);
+});
+
 test('groupWords respects wordsPerLine and balances phrases', () => {
   const lines = groupWords(makeWords(['one', 'two', 'three', 'four']), { wordsPerLine: 3 });
   assert.deepEqual(

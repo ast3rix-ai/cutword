@@ -19,6 +19,7 @@ import {
   type Progress,
 } from './lib/backend.ts';
 import { historyReducer } from './lib/history.ts';
+import { isNonSpeech } from './lib/cleanup.ts';
 import { formatTime, keepRanges, outputDuration, PADDING, wordIndexAt } from './lib/timeline.ts';
 import { exportMp4, exportSubtitles } from './app/exporting.ts';
 import { createTimeStore } from './app/timeStore.ts';
@@ -112,6 +113,7 @@ export default function App() {
       setDoc((d) => (d ? { ...d, mediaPath: path } : d));
       try {
         const info = await backend.probe(path);
+        if (my !== job.current) return;
         if (!info.hasAudio) throw new Error('This file has no audio track, so there is nothing to transcribe.');
         const t = await backend.transcribe(path, model);
         if (my !== job.current) return;
@@ -395,6 +397,7 @@ export default function App() {
           progress={progress}
           onCancel={() => {
             job.current++;
+            if (isTauri) void backend.cancelTranscription().catch(() => {});
             setPhase(doc && words.length ? 'editor' : 'start');
           }}
         />
@@ -419,7 +422,7 @@ export default function App() {
                 </span>
               </div>
               <div style={{ marginLeft: 'auto' }} className="num">
-                {selCount > 1 ? `${selCount} selected` : `${words.filter((w) => w.kind !== 'silence').length} words`}
+                {selCount > 1 ? `${selCount} selected` : `${words.filter((w) => w.kind !== 'silence' && !isNonSpeech(w.text)).length} words`}
               </div>
             </div>
             <Transcript ref={transcriptView} words={words} selection={selection} onSelect={setSelection} onClickWord={onClickWord} />

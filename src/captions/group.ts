@@ -2,7 +2,8 @@
 // (media time for the live preview, output time for the export).
 
 import type { KeepRange, Word } from '../types.ts';
-import { keepRanges, mediaToOutputTime, rangeIndexAt, sortWords } from './timing.ts';
+import { keepRanges, mediaToOutputTime, outputDuration, rangeIndexAt, sortWords } from './timing.ts';
+import { isNonSpeech } from '../lib/cleanup.ts';
 
 export interface CaptionWord {
   id: string;
@@ -72,7 +73,7 @@ export function groupWords(words: readonly Word[], opts: GroupOptions): CaptionL
     }
     if (w.kind === 'silence') continue;
     const text = w.text.replace(/\s+/g, ' ').trim();
-    if (!text) continue;
+    if (!text || isNonSpeech(text)) continue; // "[chuckles]" is not a caption word
     const range = rangeIndexAt(w.start, ranges);
     if (prev) {
       const gap = w.start - prev.word.end;
@@ -182,6 +183,9 @@ export function captionTimeline(words: readonly Word[], opts: TimelineOptions): 
     mapped.push({ id: line.id, words: ws, start: ws[0].start, end: ws[ws.length - 1].end, displayEnd: 0 });
   }
   applyHold(mapped, opts.hold ?? 0.5);
+  // the hold never runs past the end of the edited video (SRT/VTT cues, burned-in captions)
+  const total = outputDuration(ranges);
+  for (const l of mapped) l.displayEnd = Math.max(l.end, Math.min(l.displayEnd, total));
   return mapped;
 }
 
