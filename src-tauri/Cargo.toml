@@ -1,0 +1,36 @@
+[package]
+name = "cutword"
+version = "0.1.0"
+description = "Edit video by deleting words. Free, local, open source."
+license = "MIT"
+edition = "2021"
+default-run = "cutword"
+
+[lib]
+name = "cutword_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "cutword"
+path = "src/main.rs"
+
+# Headless entry point over the same pipeline (probe / transcribe / export) for tests and scripting.
+[[bin]]
+name = "cutword-cli"
+path = "src/bin/cutword-cli.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

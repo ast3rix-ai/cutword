@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an improvement or a new caption preset.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you post, check the Roadmap in the README. Overdub/voice cloning, a multitrack timeline, screen recording, cloud sync and accounts are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem or the workflow, not only the solution.
+      placeholder: "I cut podcasts for YouTube Shorts and have to reframe every clip by hand."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How do you do it today?
+      description: Other tools or workarounds you use now.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test a build
+        - label: I can open a pull request

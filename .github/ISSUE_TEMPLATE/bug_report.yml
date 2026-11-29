@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Cutword does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please do not attach private footage; a short description or a public test clip is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "I deleted three words, pressed Export, and the exported MP4 still contains them."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a 2-minute MP4 (1080p, H.264)
+        2. Click "Remove fillers"
+        3. Export with the Pop caption preset
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Transcription
+        - Transcript editing / preview
+        - Clean-up (fillers, silences, retakes)
+        - Captions
+        - Export
+        - Install / setup
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cutword version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU (if any)
+      placeholder: "NVIDIA RTX 3060, driver 560.x / none"
+  - type: input
+    id: model
+    attributes:
+      label: Whisper model
+      placeholder: "base.en / small / large-v3-turbo"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste any error text. It will be formatted as code.
+      render: text

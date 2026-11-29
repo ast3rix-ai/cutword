@@ -1,0 +1,459 @@
+{
+  "language": "en",
+  "words": [
+    {
+      "id": "w_000000",
+      "text": "Hello",
+      "start": 0.11,
+      "end": 0.52,
+      "confidence": 0.858,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000001",
+      "text": "and",
+      "start": 0.52,
+      "end": 0.86,
+      "confidence": 0.967,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000002",
+      "text": "welcome",
+      "start": 0.86,
+      "end": 1.08,
+      "confidence": 0.972,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000003",
+      "text": "to",
+      "start": 1.08,
+      "end": 1.18,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000004",
+      "text": "the",
+      "start": 1.18,
+      "end": 1.44,
+      "confidence": 0.924,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000005",
+      "text": "demo.",
+      "start": 1.44,
+      "end": 1.71,
+      "confidence": 0.966,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000006",
+      "text": "",
+      "start": 1.71,
+      "end": 2.57,
+      "deleted": false,
+      "kind": "silence"
+    },
+    {
+      "id": "w_000007",
+      "text": "Umm,",
+      "start": 2.57,
+      "end": 2.86,
+      "confidence": 0.633,
+      "deleted": false,
+      "kind": "filler"
+    },
+    {
+      "id": "w_000008",
+      "text": "today",
+      "start": 3.21,
+      "end": 3.56,
+      "confidence": 0.972,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000009",
+      "text": "we",
+      "start": 3.56,
+      "end": 3.7,
+      "confidence": 0.997,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000010",
+      "text": "are",
+      "start": 3.7,
+      "end": 3.98,
+      "confidence": 0.993,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000011",
+      "text": "going",
+      "start": 3.98,
+      "end": 4.16,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000012",
+      "text": "to",
+      "start": 4.16,
+      "end": 4.34,
+      "confidence": 1.0,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000013",
+      "text": "edit",
+      "start": 4.34,
+      "end": 4.5,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000014",
+      "text": "a",
+      "start": 4.5,
+      "end": 4.76,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000015",
+      "text": "video",
+      "start": 4.76,
+      "end": 5.06,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000016",
+      "text": "by",
+      "start": 5.06,
+      "end": 5.26,
+      "confidence": 0.998,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000017",
+      "text": "deleting",
+      "start": 5.26,
+      "end": 5.74,
+      "confidence": 0.997,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000018",
+      "text": "words.",
+      "start": 5.74,
+      "end": 6.11,
+      "confidence": 0.997,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000019",
+      "text": "",
+      "start": 6.11,
+      "end": 8.58,
+      "deleted": false,
+      "kind": "silence"
+    },
+    {
+      "id": "w_000020",
+      "text": "Uh,",
+      "start": 8.58,
+      "end": 8.8,
+      "confidence": 0.519,
+      "deleted": false,
+      "kind": "filler"
+    },
+    {
+      "id": "w_000021",
+      "text": "this",
+      "start": 9.18,
+      "end": 9.4,
+      "confidence": 0.958,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000022",
+      "text": "is",
+      "start": 9.4,
+      "end": 9.62,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000023",
+      "text": "really,",
+      "start": 9.62,
+      "end": 10.0,
+      "confidence": 0.989,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000024",
+      "text": "really",
+      "start": 10.35,
+      "end": 10.8,
+      "confidence": 0.971,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000025",
+      "text": "simple.",
+      "start": 10.8,
+      "end": 11.16,
+      "confidence": 0.998,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000026",
+      "text": "",
+      "start": 11.16,
+      "end": 12.04,
+      "deleted": false,
+      "kind": "silence"
+    },
+    {
+      "id": "w_000027",
+      "text": "You",
+      "start": 12.04,
+      "end": 12.26,
+      "confidence": 0.878,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000028",
+      "text": "just",
+      "start": 12.26,
+      "end": 12.56,
+      "confidence": 0.997,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000029",
+      "text": "select",
+      "start": 12.56,
+      "end": 12.8,
+      "confidence": 0.998,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000030",
+      "text": "the",
+      "start": 12.85,
+      "end": 13.04,
+      "confidence": 1.0,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000031",
+      "text": "words",
+      "start": 13.04,
+      "end": 13.28,
+      "confidence": 1.0,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000032",
+      "text": "you",
+      "start": 13.28,
+      "end": 13.4,
+      "confidence": 0.906,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000033",
+      "text": "do",
+      "start": 13.4,
+      "end": 13.62,
+      "confidence": 0.991,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000034",
+      "text": "not",
+      "start": 13.62,
+      "end": 13.9,
+      "confidence": 0.996,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000035",
+      "text": "want,",
+      "start": 13.9,
+      "end": 14.22,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000036",
+      "text": "and",
+      "start": 14.55,
+      "end": 14.84,
+      "confidence": 0.989,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000037",
+      "text": "press",
+      "start": 14.84,
+      "end": 15.14,
+      "confidence": 0.99,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000038",
+      "text": "delete.",
+      "start": 15.14,
+      "end": 15.46,
+      "confidence": 0.787,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000039",
+      "text": "",
+      "start": 15.46,
+      "end": 17.23,
+      "deleted": false,
+      "kind": "silence"
+    },
+    {
+      "id": "w_000040",
+      "text": "The",
+      "start": 17.23,
+      "end": 17.48,
+      "confidence": 0.98,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000041",
+      "text": "video",
+      "start": 17.48,
+      "end": 17.76,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000042",
+      "text": "is",
+      "start": 17.76,
+      "end": 17.96,
+      "confidence": 1.0,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000043",
+      "text": "cut",
+      "start": 17.96,
+      "end": 18.2,
+      "confidence": 0.923,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000044",
+      "text": "for",
+      "start": 18.2,
+      "end": 18.38,
+      "confidence": 1.0,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000045",
+      "text": "you.",
+      "start": 18.38,
+      "end": 18.57,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000046",
+      "text": "",
+      "start": 18.57,
+      "end": 19.43,
+      "deleted": false,
+      "kind": "silence"
+    },
+    {
+      "id": "w_000047",
+      "text": "Thanks",
+      "start": 19.43,
+      "end": 19.78,
+      "confidence": 0.921,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000048",
+      "text": "for",
+      "start": 19.78,
+      "end": 20.14,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000049",
+      "text": "watching.",
+      "start": 20.14,
+      "end": 20.44,
+      "confidence": 0.999,
+      "deleted": false,
+      "kind": "word"
+    },
+    {
+      "id": "w_000050",
+      "text": "",
+      "start": 20.44,
+      "end": 21.2,
+      "deleted": false,
+      "kind": "silence"
+    }
+  ],
+  "mediaDuration": 21.2
+}

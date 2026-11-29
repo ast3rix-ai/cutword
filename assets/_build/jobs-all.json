@@ -1,0 +1,110 @@
+[
+ {
+  "file": "assets/hero.svg",
+  "times": [
+   0.5,
+   1.3,
+   2.6,
+   3.6,
+   4.4,
+   7.4,
+   9.0
+  ],
+  "out": "assets/_renders/hero"
+ },
+ {
+  "file": "assets/logo-dark.svg",
+  "out": "assets/_renders/logo-dark",
+  "scale": 2
+ },
+ {
+  "file": "assets/logo-light.svg",
+  "out": "assets/_renders/logo-light",
+  "scale": 2
+ },
+ {
+  "file": "assets/logo-mark.svg",
+  "out": "assets/_renders/logo-mark",
+  "scale": 4
+ },
+ {
+  "file": "assets/features/cut.svg",
+  "times": [
+   1.2,
+   2.2,
+   3.0
+  ],
+  "out": "assets/_renders/feat-cut"
+ },
+ {
+  "file": "assets/features/cleanup.svg",
+  "times": [
+   0.5,
+   1.8,
+   3.4
+  ],
+  "out": "assets/_renders/feat-cleanup"
+ },
+ {
+  "file": "assets/features/captions.svg",
+  "times": [
+   1.6,
+   3.4,
+   5.6
+  ],
+  "out": "assets/_renders/feat-captions"
+ },
+ {
+  "file": "assets/features/offline.svg",
+  "times": [
+   1.5,
+   5.0
+  ],
+  "out": "assets/_renders/feat-offline"
+ },
+ {
+  "file": "assets/download-windows.svg",
+  "out": "assets/_renders/btn-win",
+  "scale": 2
+ },
+ {
+  "file": "assets/download-macos.svg",
+  "out": "assets/_renders/btn-mac",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/pop.svg",
+  "out": "assets/captions/pop",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/karaoke.svg",
+  "out": "assets/captions/karaoke",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/bold.svg",
+  "out": "assets/captions/bold",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/minimal.svg",
+  "out": "assets/captions/minimal",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/neon.svg",
+  "out": "assets/captions/neon",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/box.svg",
+  "out": "assets/captions/box",
+  "scale": 2
+ },
+ {
+  "file": "assets/_build/captions/clean.svg",
+  "out": "assets/captions/clean",
+  "scale": 2
+ }
+]

@@ -1,0 +1,25 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.vite/
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Sidecar binaries are downloaded by scripts/fetch-binaries.* and never committed
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# Local outputs
+tests/out/
+*.cutword.json
+!tests/fixtures/*.cutword.json
+
+# Captions visual-check renders (node tests/captions/render-samples.ts)
+tests/captions/out/
+*.tsbuildinfo
+
+# Design verification renders
+assets/_renders/

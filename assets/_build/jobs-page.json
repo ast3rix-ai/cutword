@@ -1,0 +1,7 @@
+[
+ {"file":"docs/index.html","width":1280,"height":800,"wait":2900,"out":"assets/_renders/page-1280-firstscreen"},
+ {"file":"docs/index.html","width":1280,"height":800,"wait":1200,"fullPage":true,"out":"assets/_renders/page-1280-full"},
+ {"file":"docs/index.html","width":390,"height":844,"wait":2900,"scale":2,"out":"assets/_renders/page-390-firstscreen"},
+ {"file":"docs/index.html","width":390,"height":844,"wait":1200,"fullPage":true,"out":"assets/_renders/page-390-full"},
+ {"file":"docs/index.html","width":1280,"height":800,"wait":600,"out":"assets/_renders/page-1280-t0_6"}
+]
